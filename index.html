@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kate's Birth Chart</title>
+<style>
+  :root {
+    --gold:#c9a84c; --gold-light:#e8d49a; --deep:#111008;
+    --parchment:#f5f0e8; --muted:#7a6e61; --rust:#8b3a2a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--deep);color:var(--parchment);
+    font-family:Georgia,'Times New Roman',serif;
+    min-height:100vh;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .star{position:absolute;border-radius:50%;background:var(--gold-light);animation:twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);}
+  @keyframes twinkle{0%,100%{opacity:var(--o,.3)}50%{opacity:1}}
+  .wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:48px 20px 100px;}
+
+  /* header */
+  header{text-align:center;margin-bottom:48px;}
+  .eyebrow{font-family:monospace;font-size:10px;letter-spacing:.35em;color:var(--gold);text-transform:uppercase;margin-bottom:12px;}
+  h1{font-size:clamp(2.2rem,8vw,3.6rem);font-weight:normal;letter-spacing:.04em;line-height:1.1;}
+  h1 em{font-style:italic;color:var(--gold-light);}
+  .birth-meta{font-family:monospace;font-size:10px;color:var(--muted);margin-top:12px;letter-spacing:.1em;}
+  .divider{width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px auto;}
+
+  /* section label */
+  .section-label{font-family:monospace;font-size:9px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:16px;text-align:center;}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-bottom:48px;}
+  @media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr);}}
+  .card{
+    background:rgba(201,168,76,.05);
+    border:1px solid rgba(201,168,76,.15);
+    padding:14px 16px;
+  }
+  .p-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+  .psym{font-size:1.3rem;color:var(--gold);width:20px;text-align:center;}
+  .pname{font-family:monospace;font-size:8px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+  .sign{font-size:1.05rem;color:var(--parchment);}
+  .house{font-family:monospace;font-size:8px;color:var(--muted);margin-top:2px;}
+  .blessed-tag{
+    display:block;
+    background:rgba(201,168,76,.12);
+    border:1px solid rgba(201,168,76,.35);
+    color:var(--gold-light);
+    font-family:monospace;font-size:7px;
+    letter-spacing:.1em;padding:3px 6px;
+    margin-top:6px;text-transform:uppercase;
+  }
+
+  /* reading */
+  .reading{border-top:1px solid rgba(201,168,76,.15);padding-top:40px;}
+  .block{margin-bottom:36px;padding-bottom:36px;border-bottom:1px solid rgba(201,168,76,.07);}
+  .block:last-child{border-bottom:none;}
+  .btitle{font-size:1.25rem;font-style:italic;color:var(--gold-light);margin-bottom:12px;line-height:1.3;}
+  .bbody{font-size:1rem;line-height:1.85;color:rgba(245,240,232,.83);}
+  .ornament{text-align:center;color:var(--gold);letter-spacing:.6em;margin:28px 0;opacity:.4;font-size:1rem;}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Natal Chart · Whole Sign System</div>
+    <h1>Kate<br><em>Alsaybar</em></h1>
+    <div class="birth-meta">March 1, 1998 · 02:40 AM · Manila, Philippines</div>
+    <div class="divider"></div>
+  </header>
+
+  <div class="section-label">Planetary Placements</div>
+  <div class="grid" id="grid"></div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+
+  <div class="reading">
+    <div class="section-label">Where You Are Blessed</div>
+    <div id="reading"></div>
+  </div>
+
+</div>
+<script>
+// stars
+const st=document.getElementById('stars');
+for(let i=0;i<100;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()>.85?2:1;
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--d:${2+Math.random()*4}s;--o:${.1+Math.random()*.5};--dl:${Math.random()*5}s`;
+  st.appendChild(s);
+}
+
+const placements=[
+  {planet:'Sun',    symbol:'☉',sign:'Pisces',     house:'3rd',blessed:true, why:'Conjunct Jupiter'},
+  {planet:'Moon',   symbol:'☽',sign:'Aries',      house:'4th',blessed:false},
+  {planet:'Rising', symbol:'↑',sign:'Capricorn',  house:'—',  blessed:true, why:'Structured authority'},
+  {planet:'Mercury',symbol:'☿',sign:'Pisces',     house:'3rd',blessed:false},
+  {planet:'Venus',  symbol:'♀',sign:'Capricorn',  house:'1st',blessed:true, why:'Rules your MC'},
+  {planet:'Mars',   symbol:'♂',sign:'Pisces',     house:'3rd',blessed:false},
+  {planet:'Jupiter',symbol:'♃',sign:'Pisces',     house:'3rd',blessed:true, why:'Domicile · full power'},
+  {planet:'Saturn', symbol:'♄',sign:'Aries',      house:'4th',blessed:false},
+  {planet:'Uranus', symbol:'♅',sign:'Aquarius',   house:'2nd',blessed:true, why:'Domicile · income'},
+  {planet:'Neptune',symbol:'♆',sign:'Aquarius',   house:'2nd',blessed:false},
+  {planet:'Pluto',  symbol:'♇',sign:'Sagittarius',house:'12th',blessed:false},
+  {planet:'N. Node',symbol:'☊',sign:'Virgo',      house:'9th',blessed:true, why:'Trine ASC · soul path'},
+];
+
+const glyph={Aries:'♈',Taurus:'♉',Gemini:'♊',Cancer:'♋',Leo:'♌',Virgo:'♍',
+             Libra:'♎',Scorpio:'♏',Sagittarius:'♐',Capricorn:'♑',Aquarius:'♒',Pisces:'♓'};
+
+const grid=document.getElementById('grid');
+placements.forEach(p=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=`
+    <div class="p-row">
+      <span class="psym">${p.symbol}</span>
+      <span class="pname">${p.planet}</span>
+    </div>
+    <div class="sign">${glyph[p.sign]||''} ${p.sign}</div>
+    <div class="house">House ${p.house}</div>
+    ${p.blessed?`<span class="blessed-tag">✦ Blessed · ${p.why}</span>`:''}
+  `;
+  grid.appendChild(d);
+});
+
+const blessings=[
+  {
+    title:'Jupiter in Pisces, 3rd House — Domicile',
+    body:'Jupiter rules Pisces in traditional astrology, meaning it sits in its own home — operating at full, unimpeded strength in your chart. In the 3rd house of communication and systems, this is the engine behind your ability to absorb complexity fast and translate it into clear, actionable output. The conjunction with your Sun at 4° fuses your identity with your luck — you don\'t just think big, you <i>are</i> big-picture. This is why you can walk into a broken operation and almost instinctively diagnose what needs rebuilding.'
+  },
+  {
+    title:'Venus in Capricorn, 1st House — Ruling Your MC',
+    body:'Venus in the 1st house gives you a quietly magnetic presence — people trust you on sight and feel at ease around you, which is an underrated professional advantage. The real leverage: your Midheaven is in Libra, and Libra\'s ruler is Venus — the same Venus in your 1st house. Your career destiny is literally written into your personality. You don\'t need to perform professionalism; it radiates. Venus also sextiles Mars at an almost exact 0°15\', giving you the rare combination of charm and drive — you move people <i>and</i> you move things.'
+  },
+  {
+    title:'Moon Trine Pluto — Exact at 0°42\'',
+    body:'This is one of the tightest and most powerful aspects in your chart. An exact trine between Moon and Pluto means your emotional intelligence and your capacity for deep transformation are working together effortlessly — not in conflict. You read rooms, read people, and sense what\'s beneath the surface of situations almost without trying. In operations work, this is what lets you do QA and performance analysis that actually lands — you\'re not just tracking numbers, you\'re tracking the human pattern underneath them. You also recover from hard situations with more depth than most people around you realize.'
+  },
+  {
+    title:'North Node in Virgo, 9th House — Trine Your Ascendant',
+    body:'Your North Node trines your Ascendant at 1°23\' — one of the cleaner soul-alignment aspects you can have. It tells you that who you naturally present yourself as (Capricorn rising: disciplined, credible, structured) is already aligned with where your soul is headed. The 9th house Virgo North Node calls you toward mastery through precision and systems — in bigger, cross-cultural territory. Your remote career managing teams in Dubai from the Philippines isn\'t accidental. That\'s the chart doing exactly what it was designed to do.'
+  }
+];
+
+const out=document.getElementById('reading');
+blessings.forEach(b=>{
+  const div=document.createElement('div');div.className='block';
+  div.innerHTML=`<div class="btitle">${b.title}</div><div class="bbody">${b.body}</div>`;
+  out.appendChild(div);
+});
+</script>
+</body>
+</html>
